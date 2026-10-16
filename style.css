@@ -13,3 +13,13 @@
 .hotspot.cat-hotspot{left:5%;top:48%;width:25%;height:34%}
 .hotspot.server{left:77%;top:17%;width:17%;height:48%}
 .room-message{display:grid;place-items:center;min-height:70px;padding:12px;margin:8px 0 0;color:#ffd6e6;font-size:14px;line-height:1.7}
+
+.painting-section{margin-top:32px;padding:24px 18px;border:1px solid #765875;border-radius:24px;background:linear-gradient(145deg,#34263c,#1c182b);text-align:center}
+.painting-section h2{font-size:clamp(24px,6vw,34px);color:#ffd0e1;margin:8px 0}
+.painting-section p{color:#d6c7d9;font-size:13px;line-height:1.8}
+.painting-frame{margin-top:16px;padding:7px;background:#141021;border:2px solid #97718d;border-radius:16px;overflow:hidden}
+.painting-frame img{width:100%;height:auto;display:block;border-radius:8px}
+.painting-frame img[hidden]{display:none}
+.painting-pending{padding:55px 10px;line-height:2;color:#ffc6d9}
+.painting-pending[hidden]{display:none}
+.painting-section .painting-note{color:#f6b6d0;font-size:12px}
