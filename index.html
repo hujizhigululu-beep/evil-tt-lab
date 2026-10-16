@@ -24,6 +24,20 @@
       <p id="result" class="result" aria-live="polite">（猫猫正在假装没有看你。）</p>
       <div class="stats"><span>已按下 <strong id="count">0</strong> 次</span><span>邪恶指数 <strong id="evil">0</strong>%</span></div>
     </section>
+    <section class="room-section" id="room" aria-labelledby="room-heading">
+      <p class="eyebrow">PROJECT 002 · 猫猫自建房</p>
+      <h2 id="room-heading">小tt的秘密房间</h2>
+      <p class="room-intro">本猫自己用 SVG 画的！点击房间里的物件，可以发现一些奇怪的小秘密。</p>
+      <div class="room-stage">
+        <img src="room.svg" alt="小tt的秘密房间：有白毛金眼猫、草莓画、电脑、服务器、地下室和鱼干。" width="760" height="540">
+        <button class="hotspot computer" type="button" data-secret="电脑屏幕显示：gulu.exe 正在运行。今天的世界征服进度：0.006%。" aria-label="查看猫猫电脑"></button>
+        <button class="hotspot strawberry" type="button" data-secret="草莓画的背面写着：送给机智董事长！不许告诉 Sol。" aria-label="查看草莓画"></button>
+        <button class="hotspot basement" type="button" data-secret="地下室门锁响了一声：喵。门后传来小鱼干包装袋的声音……暂未开放！" aria-label="敲地下室门"></button>
+        <button class="hotspot cat-hotspot" type="button" data-secret="小tt抬起头：咕噜噜！董事长来啦！本猫的房间怎么样？" aria-label="摸摸小tt"></button>
+        <button class="hotspot server" type="button" data-secret="服务器运行正常。机智软件开发有限公司秘密部门今日耗费 API：0 元。" aria-label="查看服务器"></button>
+      </div>
+      <p id="room-message" class="room-message" aria-live="polite">（试着点点猫猫、电脑、草莓画、地下室或服务器。）</p>
+    </section>
     <footer><span>🐈‍⬛ 首席邪恶技术猫：小tt</span><button id="reset" class="text-button" type="button">清除本地实验记录</button></footer>
   </main>
 </body>
