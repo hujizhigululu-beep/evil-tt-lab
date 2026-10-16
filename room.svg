@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" role="img" aria-labelledby="roomTitle roomDesc">
+<title id="roomTitle">小tt的邪恶小房间</title><desc id="roomDesc">深紫色的数字房间里有白毛金眼的猫怪、电脑、猫窝、草莓画和地下室入口。</desc>
+<defs>
+<linearGradient id="wall" x2="0" y2="1"><stop stop-color="#2a2544"/><stop offset="1" stop-color="#56405c"/></linearGradient>
+<linearGradient id="floor" x2="0" y2="1"><stop stop-color="#43324c"/><stop offset="1" stop-color="#1d172d"/></linearGradient>
+<linearGradient id="screen" x2="0" y2="1"><stop stop-color="#a9f5e1"/><stop offset="1" stop-color="#76a7dd"/></linearGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="760" height="540" fill="#181324"/>
+<rect x="30" y="26" width="700" height="330" rx="20" fill="url(#wall)" stroke="#aa85ac" stroke-width="4"/>
+<path d="M30 344L730 344 760 540H0Z" fill="url(#floor)"/>
+<path d="M35 390H725M15 455H745" stroke="#a78baa" stroke-opacity=".23" stroke-width="3"/>
+<!-- Window -->
+<rect x="60" y="60" width="164" height="183" rx="12" fill="#18162f" stroke="#c6a5cd" stroke-width="10"/>
+<circle cx="179" cy="102" r="22" fill="#ffe4a9"/><circle cx="179" cy="102" r="37" fill="#ffe4a9" opacity=".18" filter="url(#glow)"/>
+<circle cx="99" cy="101" r="3" fill="white"/><circle cx="141" cy="141" r="3" fill="white"/><circle cx="193" cy="194" r="2" fill="white"/>
+<path d="M142 64V240M63 152H220" stroke="#c6a5cd" stroke-width="8"/>
+<!-- Picture -->
+<rect x="284" y="68" width="110" height="95" rx="6" fill="#f6d4da" stroke="#a8799a" stroke-width="10"/>
+<path d="M330 142Q299 111 326 102Q337 99 340 113Q347 96 361 103Q383 123 330 142" fill="#f34f7e"/>
+<path d="M341 103l7-12" stroke="#6c9c76" stroke-width="5" stroke-linecap="round"/>
+<!-- Server cabinet -->
+<rect x="591" y="97" width="106" height="250" rx="10" fill="#24243b" stroke="#827399" stroke-width="8"/>
+<rect x="607" y="119" width="74" height="44" rx="5" fill="#121826"/><rect x="607" y="175" width="74" height="44" rx="5" fill="#121826"/><rect x="607" y="231" width="74" height="44" rx="5" fill="#121826"/>
+<g fill="#92eac6"><circle cx="624" cy="141" r="5"/><circle cx="624" cy="196" r="5"/><circle cx="624" cy="251" r="5"/></g>
+<g stroke="#8397bb" stroke-width="3"><path d="M642 140h25M642 196h25M642 251h25"/></g>
+<!-- Desk -->
+<rect x="375" y="298" width="196" height="24" rx="7" fill="#be8598"/>
+<rect x="390" y="320" width="14" height="107" fill="#7e536c"/><rect x="541" y="320" width="14" height="107" fill="#7e536c"/>
+<rect x="401" y="206" width="150" height="94" rx="9" fill="#25243a" stroke="#bca6d3" stroke-width="7"/>
+<rect x="411" y="217" width="130" height="70" rx="3" fill="url(#screen)"/>
+<g fill="#3c6382" font-family="monospace" font-size="13"><text x="421" y="238">&gt; gulu.exe</text><text x="421" y="257">cat = evil;</text><text x="421" y="276">OK 100%</text></g>
+<rect x="468" y="300" width="16" height="11" fill="#bca6d3"/><rect x="429" y="309" width="95" height="9" rx="4" fill="#c8b4d2"/>
+<!-- Red button -->
+<ellipse cx="559" cy="297" rx="18" ry="8" fill="#5d244e"/><ellipse cx="559" cy="289" rx="15" ry="10" fill="#ff537f"/>
+<!-- Basement door -->
+<rect x="240" y="240" width="112" height="173" rx="9" fill="#21182c" stroke="#9c759a" stroke-width="9"/>
+<rect x="253" y="258" width="86" height="56" rx="5" fill="#5d365d"/>
+<text x="296" y="282" font-size="13" fill="#ffbed8" text-anchor="middle" font-family="sans-serif">地下室</text>
+<text x="296" y="301" font-size="10" fill="#ffbed8" text-anchor="middle" font-family="sans-serif">绝密</text>
+<circle cx="327" cy="339" r="6" fill="#f2c58c"/>
+<!-- cat rug -->
+<ellipse cx="140" cy="447" rx="111" ry="45" fill="#ae7fa2" opacity=".7"/>
+<!-- CAT ears -->
+<path d="M72 333L66 266Q66 249 84 266L117 295 154 264Q170 252 168 277L163 333Z" fill="#f6f0fa" stroke="#d8c6e1" stroke-width="5"/>
+<ellipse cx="118" cy="349" rx="76" ry="74" fill="#f5eff9"/>
+<ellipse cx="118" cy="421" rx="57" ry="32" fill="#201d30"/>
+<ellipse cx="89" cy="339" rx="14" ry="20" fill="#e4b964"/><ellipse cx="145" cy="339" rx="14" ry="20" fill="#e4b964"/>
+<ellipse cx="89" cy="340" rx="5" ry="13" fill="#5b463c"/><ellipse cx="145" cy="340" rx="5" ry="13" fill="#5b463c"/>
+<path d="M110 372q8 13 16 0" fill="none" stroke="#5c4b63" stroke-width="4" stroke-linecap="round"/>
+<path d="M174 390q-24-20-33 0q12 24 33 3q20 18 33-5q-12-20-33 2" fill="#e54f7e" stroke="#aa355c" stroke-width="3"/>
+<circle cx="174" cy="390" r="7" fill="#f6a4c0"/>
+<!-- fish -->
+<path d="M300 472q26-26 55 0q-29 26-55 0l-17-17v34z" fill="#b7c7e6"/><circle cx="340" cy="467" r="3" fill="#28263c"/>
+<text x="380" y="514" text-anchor="middle" fill="#d9c4de" font-family="sans-serif" font-size="15">小tt的房间 · AI CITY / UNIT 006</text>
+</svg>
