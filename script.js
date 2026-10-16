@@ -43,3 +43,23 @@ document.querySelectorAll('.room-stage .hotspot').forEach(button=>{
     document.querySelector('#room-message').textContent=button.dataset.secret;
   });
 });
+
+/* V0.4: hash-based navigation. Existing localStorage key and game state remain unchanged. */
+const validPages=new Set(['home','room','experiment','gallery']);
+function showPage(){
+  const requested=decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
+  const page=validPages.has(requested)?requested:'home';
+  document.querySelectorAll('[data-page]').forEach(section=>{
+    const active=section.dataset.page===page;
+    section.classList.toggle('is-active',active);
+    section.hidden=!active;
+  });
+  document.querySelectorAll('[data-nav]').forEach(link=>{
+    if(link.dataset.nav===page)link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  });
+  if(requested!==page)history.replaceState(null,'','#'+page);
+  window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',showPage);
+showPage();
