@@ -38,3 +38,8 @@ document.querySelector('#reset').addEventListener('click',()=>{
   result.textContent='实验记录已清除。猫猫表示什么都没发生。';statusNode.textContent='待命中';button.textContent='绝对不要按';render();
 });
 render();
+document.querySelectorAll('.room-stage .hotspot').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelector('#room-message').textContent=button.dataset.secret;
+  });
+});
