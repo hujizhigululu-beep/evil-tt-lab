@@ -23,3 +23,13 @@
 .painting-pending{padding:55px 10px;line-height:2;color:#ffc6d9}
 .painting-pending[hidden]{display:none}
 .painting-section .painting-note{color:#f6b6d0;font-size:12px}
+
+/* V0.3 mobile gallery overflow repair: keep landscape art inside the viewport */
+html{width:100%;max-width:100%;overflow-x:hidden}
+body{width:100%;max-width:100%;overflow-x:hidden}
+.lab{min-width:0;max-width:min(600px,calc(100% - 32px))}
+.lab > *, .painting-section, .painting-frame, .room-section, .room-stage{min-width:0;max-width:100%;box-sizing:border-box}
+.painting-frame{width:100%;overflow:hidden}
+.painting-frame img{display:block;width:100%;max-width:100%;height:auto;object-fit:contain}
+.room-stage img{max-width:100%;height:auto}
+@media(max-width:420px){.lab{width:calc(100% - 28px);max-width:calc(100% - 28px)}}
