@@ -79,7 +79,7 @@ body{padding-bottom:78px}.lab{max-width:min(760px,calc(100% - 28px));width:min(7
 
 /* AI CITY V2 — mobile-first city portal */
 #home .city-hero{position:relative;isolation:isolate;overflow:hidden;min-height:460px;border:1px solid #9a719c;border-radius:26px;background:#25192f;box-shadow:0 18px 50px #0007}
-#home .city-hero-image{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#130e24aa 0%,#20132c22 30%,#140e24d9 75%,#140e24 100%),url("FC7D5105-DA96-46F9-8A4A-6A3BFA0EE023.png") center 39%/cover no-repeat}
+#home .city-hero-image{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#130e24aa 0%,#20132c22 30%,#140e24d9 75%,#140e24 100%),url("99C780BA-C1AE-4992-A4B2-8C73508D2AEF.png") center 39%/cover no-repeat}
 #home .city-hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#17102588,transparent 90%)}
 #home .city-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:19px 19px;color:#ffe0ef;font-size:10px;letter-spacing:.13em;font-weight:750}
 #home .city-live{color:#baf4d5;font-size:9px;white-space:nowrap}
@@ -128,7 +128,7 @@ body{padding-bottom:78px}.lab{max-width:min(760px,calc(100% - 28px));width:min(7
 
 /* V2.1: uncluttered illustrated skyline and compact mobile dock */
 #home .city-hero{min-height:420px;background:radial-gradient(ellipse at 55% 15%,#705079 0%,#29203d 49%,#171224 100%)}
-#home .city-hero-image{inset:0;background:linear-gradient(180deg,#1b153066 0%,#1b153000 38%,#191128b8 78%,#191128 100%),url("FC7D5105-DA96-46F9-8A4A-6A3BFA0EE023.png") 59% 28%/auto 200% no-repeat;opacity:.92}
+#home .city-hero-image{inset:0;background:linear-gradient(180deg,#1b153066 0%,#1b153000 38%,#191128b8 78%,#191128 100%),url("99C780BA-C1AE-4992-A4B2-8C73508D2AEF.png") 59% 28%/auto 200% no-repeat;opacity:.92}
 #home .city-hero:after{background:linear-gradient(90deg,#17102588,transparent 75%)}
 #home .city-hero-content{padding:24px 22px 25px;background:linear-gradient(0deg,#191128 5%,#191128dd 55%,transparent)}
 #home .city-hero h1{font-size:clamp(33px,8vw,49px);margin:8px 0 10px}
@@ -138,3 +138,10 @@ body{padding-bottom:78px}.lab{max-width:min(760px,calc(100% - 28px));width:min(7
 .bottom-nav a{min-width:0!important;flex:1 1 0!important;padding:8px 1px!important;font-size:clamp(10px,2.8vw,13px)!important;line-height:1.25!important;white-space:nowrap}
 .bottom-nav a span{display:block;font-size:clamp(15px,4.2vw,19px)!important;line-height:1.2;margin-bottom:4px}
 @media(max-width:390px){#home .city-hero{min-height:390px}#home .city-hero-image{background-size:auto 190%}#home .city-hero-content{padding:20px 17px}}
+
+/* AI CITY V2.2 · commissioned portrait skyline, 2026-10-17 */
+#home .city-hero{min-height:clamp(470px,132vw,690px)}
+#home .city-hero-image{inset:0;opacity:1;background:linear-gradient(180deg,#17102533 0%,transparent 30%,#17102518 57%,#171025d9 85%,#171025 100%),url("99C780BA-C1AE-4992-A4B2-8C73508D2AEF.png") center center/cover no-repeat}
+#home .city-hero:after{background:linear-gradient(90deg,#17102555,transparent 65%)}
+#home .city-hero-content{background:linear-gradient(0deg,#191128f2 0%,#191128b0 65%,transparent);padding:28px 22px 25px}
+@media(min-width:650px){#home .city-hero{min-height:650px}}
