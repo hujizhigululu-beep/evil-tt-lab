@@ -158,3 +158,32 @@ body{padding-bottom:78px}.lab{max-width:min(760px,calc(100% - 28px));width:min(7
 #home .city-hero-top{position:relative;z-index:1}
 @media(max-width:390px){#home .city-hero{min-height:445px}#home .city-hero-content{margin-top:75px;padding:12px 16px 15px}#home .city-hero-image{background-position:center 74%}}
 @media(min-width:650px){#home .city-hero{min-height:550px}#home .city-hero-content{margin-top:145px}}
+
+
+/* AI CITY V2.4 — right-side welcome plaque; keep the cat portrait visible */
+#home .city-hero{min-height:clamp(445px,115vw,530px)}
+#home .city-hero:after{background:linear-gradient(180deg,#17102538,transparent 30%,#17102512 100%)}
+#home .city-hero-content{
+ position:absolute;top:31%;right:12px;bottom:auto;left:auto;
+ margin:0;padding:14px 12px 15px;width:49%;max-width:220px;
+ text-align:right;border:1px solid #ffe0f033;border-radius:18px;
+ background:linear-gradient(135deg,#21152ab8,#21152a85);
+ box-shadow:0 8px 30px #12091a30;backdrop-filter:blur(5px);
+}
+#home .city-kicker{font-size:9px;letter-spacing:.07em;line-height:1.4;display:block}
+#home .city-hero h1{font-size:clamp(23px,6.2vw,34px);line-height:1.22;margin:8px 0}
+#home .city-hero p{font-size:10px;line-height:1.7;margin:0 0 12px}
+#home .city-meet{font-size:10px;padding:9px 10px;white-space:nowrap}
+@media(max-width:390px){
+ #home .city-hero-content{top:30%;right:9px;width:51%;padding:12px 9px}
+ #home .city-hero h1{font-size:23px}
+ #home .city-hero p{font-size:9px}
+ #home .city-meet{font-size:9px;padding:8px}
+}
+@media(min-width:650px){
+ #home .city-hero{min-height:550px}
+ #home .city-hero-content{top:32%;right:5%;width:36%;max-width:310px;padding:24px;text-align:right}
+ #home .city-hero h1{font-size:40px}
+ #home .city-hero p{font-size:13px}
+ #home .city-meet{font-size:12px}
+}
