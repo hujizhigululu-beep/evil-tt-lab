@@ -145,3 +145,16 @@ body{padding-bottom:78px}.lab{max-width:min(760px,calc(100% - 28px));width:min(7
 #home .city-hero:after{background:linear-gradient(90deg,#17102555,transparent 65%)}
 #home .city-hero-content{background:linear-gradient(0deg,#191128f2 0%,#191128b0 65%,transparent);padding:28px 22px 25px}
 @media(min-width:650px){#home .city-hero{min-height:650px}}
+
+
+/* AI CITY V2.3 — reveal the resident cat, mobile hero refinement */
+#home .city-hero{min-height:clamp(445px,115vw,530px);isolation:isolate}
+#home .city-hero-image{background:linear-gradient(180deg,#17102570 0%,#17102528 40%,transparent 70%,#17102535 100%),url("99C780BA-C1AE-4992-A4B2-8C73508D2AEF.png") center 72%/cover no-repeat;opacity:1}
+#home .city-hero:after{background:linear-gradient(90deg,#1710258c 0%,#1710253d 64%,transparent 100%);pointer-events:none}
+#home .city-hero-content{position:relative;inset:auto;margin-top:clamp(85px,21vw,125px);padding:14px 20px 18px;background:linear-gradient(90deg,#191128bc,#19112850 76%,transparent);border-radius:0 18px 18px 0;width:max-content;max-width:94%}
+#home .city-hero h1{font-size:clamp(30px,7.7vw,43px);margin:7px 0 9px;line-height:1.13}
+#home .city-hero p{font-size:12px;line-height:1.65;margin-bottom:11px}
+#home .city-meet{padding:9px 14px;font-size:12px}
+#home .city-hero-top{position:relative;z-index:1}
+@media(max-width:390px){#home .city-hero{min-height:445px}#home .city-hero-content{margin-top:75px;padding:12px 16px 15px}#home .city-hero-image{background-position:center 74%}}
+@media(min-width:650px){#home .city-hero{min-height:550px}#home .city-hero-content{margin-top:145px}}
