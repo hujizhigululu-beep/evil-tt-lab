@@ -45,7 +45,7 @@ document.querySelectorAll('.room-stage .hotspot').forEach(button=>{
 });
 
 /* V0.4: hash-based navigation. Existing localStorage key and game state remain unchanged. */
-const validPages=new Set(['home','room','experiment','gallery','pet','os','diary']);
+const validPages=new Set(['home','room','experiment','gallery','pet','os','diary','profile']);
 function showPage(){
   const requested=decodeURIComponent(window.location.hash.slice(1)).toLowerCase();
   const page=validPages.has(requested)?requested:'home';
