@@ -32,7 +32,6 @@ s=change(s,'        if (!Prefs.enabled(this) || !Prefs.autoRetry(this) || TextUt
             return;
         }
         if (root.getPackageName() == null || !target.contentEquals(root.getPackageName())) {
-            recordScan("当前前台窗口与所选目标 App 不一致");
             return;
         }''','root diag')
 s=change(s, '        List<AccessibilityNodeInfo> candidateButtons = new ArrayList<>();\n        StringBuilder visibleText', '''        List<AccessibilityNodeInfo> candidateButtons = new ArrayList<>();
