@@ -48,6 +48,7 @@ jobs:
           # Fix obsolete TextView method in the archived Java source (tracked CI patch)
           sed -i 's/button\.setTextAllCaps(false);/button.setAllCaps(false);/' android/meow-video-helper/project/app/src/main/java/com/meow/videohelper/MainActivity.java
           python3 android/meow-video-helper/fixes/overlay-diagnostics-v1.0.1.py android/meow-video-helper/project
+          python3 android/meow-video-helper/fixes/popup-scan-diagnostics-v1.0.2.py android/meow-video-helper/project
       - name: Run local matching tests
         run: |
           cd android/meow-video-helper/project
