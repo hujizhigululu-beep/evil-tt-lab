@@ -1,0 +1,64 @@
+name: Build Meow Video Helper Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/meow-video-helper-android
+    paths:
+      - android/meow-video-helper/**
+      - .github/workflows/build-meow-video-helper.yml
+  pull_request:
+    paths:
+      - android/meow-video-helper/**
+      - .github/workflows/build-meow-video-helper.yml
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Expand bundled Android project
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p android/meow-video-helper/project
+          cat android/meow-video-helper/payload/p*.b64 | base64 --decode > /tmp/meow-video-src.tar.bz2
+          echo '9b96a178a1013e4609cebcf9ce4c808657f033d5335073bfef4311d572612eb5  /tmp/meow-video-src.tar.bz2' | sha256sum --check
+          tar -xjf /tmp/meow-video-src.tar.bz2 -C android/meow-video-helper/project
+          test -f android/meow-video-helper/project/app/build.gradle
+      - name: Run local matching tests
+        run: |
+          cd android/meow-video-helper/project
+          chmod +x test-policy.sh
+          ./test-policy.sh
+      - name: Build debug APK
+        run: gradle --no-daemon --project-dir android/meow-video-helper/project :app:assembleDebug
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeowVideoHelper-debug-apk
+          path: android/meow-video-helper/project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - name: Upload expanded source
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeowVideoHelper-source
+          path: android/meow-video-helper/project/
+          if-no-files-found: error
