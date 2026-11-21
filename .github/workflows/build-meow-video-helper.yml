@@ -45,6 +45,8 @@ jobs:
           echo '9b96a178a1013e4609cebcf9ce4c808657f033d5335073bfef4311d572612eb5  /tmp/meow-video-src.tar.bz2' | sha256sum --check
           tar -xjf /tmp/meow-video-src.tar.bz2 -C android/meow-video-helper/project
           test -f android/meow-video-helper/project/app/build.gradle
+          # Fix obsolete TextView method in the archived Java source (tracked CI patch)
+          sed -i 's/button\.setTextAllCaps(false);/button.setAllCaps(false);/' android/meow-video-helper/project/app/src/main/java/com/meow/videohelper/MainActivity.java
       - name: Run local matching tests
         run: |
           cd android/meow-video-helper/project
