@@ -114,3 +114,7 @@ header { padding:1.5rem 0 1rem; } h1 { font-size:clamp(2rem,7vw,3.2rem); }
 .bubble pre { padding:.65em; background:#171323; border-radius:.5em; overflow-x:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
 .bubble pre code { padding:0; background:none; }
 .bubble hr { border:0; border-top:1px solid #ffffff35; }
+
+/* Native SVG animation remains an isolated image. */
+.animated-art { display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; }
+.art-toggle { font-size:.75rem; padding:.3rem .6rem; }

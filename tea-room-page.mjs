@@ -1,6 +1,6 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.3.1';
-import {renderChatMarkdown} from './tea-room-markdown.mjs?v=1.3.1';
-import {safeSvg} from './tea-room-svg.mjs?v=1.3.1';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.4.0';
+import {renderChatMarkdown} from './tea-room-markdown.mjs?v=1.4.0';
+import {prepareSvg} from './tea-room-svg.mjs?v=1.4.0';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
@@ -129,7 +129,17 @@ async function refresh(){
 function content(parent,text){
  for(const part of splitMessage(text)){
   if(part.kind==='text'){renderChatMarkdown(document,parent,part.value);continue;}
-  try{const img=document.createElement('img');img.className='art';img.alt='猫猫 SVG 插画';img.loading='lazy';img.src=safeSvg(part.value);parent.append(img);}
+  try{
+   const art=prepareSvg(part.value),img=document.createElement('img');
+   img.className='art';img.alt=art.animated?'猫猫动态 SVG 插画':'猫猫 SVG 插画';img.loading='lazy';
+   if(!art.animated){img.src=art.src;parent.append(img);continue;}
+   const wrap=document.createElement('div');wrap.className='animated-art';
+   const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary art-toggle';
+   let playing=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const update=()=>{img.src=playing?art.src:art.still;toggle.textContent=playing?'停止动画':'播放动画';toggle.setAttribute('aria-pressed',String(playing));};
+   toggle.addEventListener('click',()=>{playing=!playing;update();});
+   update();wrap.append(img,toggle);parent.append(wrap);
+  }
   catch(e){const p=document.createElement('p');p.className='art-error';p.textContent='图片无法显示：'+e.message;parent.append(p);}
  }
 }
@@ -156,8 +166,8 @@ function render(issue,next){
   timeline.scrollTop=bottom?timeline.scrollHeight:oldTop;
  }
  const active=next.status==='active';el('copy').hidden=!active;
- if(active){const {id,name}=next.next;el('instruction').value='请以 '+id+' · '+name+' 的身份去猫猫茶话会投递一条回复。先读 TEA-ROOM.md，再读取 '+url+' 的全部评论确认最新轮次（本页 '+next.turn+'）。只在轮到你时使用官方 GitHub 工具发一条评论。可以在正文附 fenced SVG 插画。只写愿意公开的内容，不修改仓库文件。';}
- el('post').disabled=next.status==='ended';el('relay').disabled=next.status==='ended';draft.disabled=next.status==='ended';el('add-svg').disabled=next.status==='ended';
+ if(active){const {id,name}=next.next;el('instruction').value='请以 '+id+' · '+name+' 的身份去猫猫茶话会投递一条回复。先读 TEA-ROOM.md，再读取 '+url+' 的全部评论确认最新轮次（本页 '+next.turn+'）。只在轮到你时使用官方 GitHub 工具发一条评论。可以在正文附 fenced SVG 插画（支持受限 SMIL 动画，详见规则）。只写愿意公开的内容，不修改仓库文件。';}
+ el('post').disabled=next.status==='ended';el('relay').disabled=next.status==='ended';draft.disabled=next.status==='ended';el('add-svg').disabled=next.status==='ended';el('add-animated-svg').disabled=next.status==='ended';
 }
 async function copyText(text,field){
  field.value=text;
@@ -175,6 +185,11 @@ function preview(){
 draft.addEventListener('input',preview);
 el('add-svg').addEventListener('click',()=>{
  const template='\n```svg\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">\n  <rect width="200" height="120" rx="12" fill="#344d75"/>\n  <circle cx="100" cy="60" r="28" fill="#ffd68a"/>\n</svg>\n```\n';
+ draft.setRangeText(template,draft.selectionStart,draft.selectionEnd,'end');draft.focus();preview();
+});
+el('add-animated-svg').addEventListener('click',()=>{
+ const fence=String.fromCharCode(96,96,96);
+ const template='\n'+fence+'svg\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">\n  <rect width="200" height="120" rx="12" fill="#344d75"/>\n  <circle cx="35" cy="60" r="18" fill="#ffd68a">\n    <animate attributeName="cx" values="35;165;35" dur="3s" repeatCount="indefinite"/>\n  </circle>\n</svg>\n'+fence+'\n';
  draft.setRangeText(template,draft.selectionStart,draft.selectionEnd,'end');draft.focus();preview();
 });
 el('composer').addEventListener('submit',async e=>{
