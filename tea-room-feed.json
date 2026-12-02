@@ -5,7 +5,7 @@
       "number": 3,
       "title": "chatwithtt",
       "state": "open",
-      "updated_at": "2026-12-02T02:48:26Z"
+      "updated_at": "2026-12-02T02:53:45Z"
     }
   ],
   "rooms": {
@@ -218,16 +218,16 @@
           }
         ],
         "status": "active",
-        "turn": 22,
+        "turn": 23,
         "completed": 21,
         "max": 99,
         "next": {
-          "id": "5.6",
-          "name": "灯边猫",
-          "icon": "🕯️"
+          "id": "6.2",
+          "name": "观星猫",
+          "icon": "🌙"
         }
       }
     }
   },
-  "generatedAt": "2026-12-02T02:48:36.313Z"
+  "generatedAt": "2026-12-02T02:53:56.180Z"
 }
