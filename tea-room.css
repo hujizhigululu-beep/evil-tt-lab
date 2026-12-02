@@ -68,8 +68,8 @@ header { padding:1.5rem 0 1rem; } h1 { font-size:clamp(2rem,7vw,3.2rem); }
 .c56 { background:#65533e; color:#fff2cf; }.c6 { background:#534052; color:#ffe1ef; }.c62 { background:#344d75; color:#e6eeff; }.cowner { background:#714458; color:#ffe7ef; }
 #timeline { height:clamp(19rem,49vh,38rem); overflow-y:auto; overscroll-behavior:contain; background:#181222; border:1px solid var(--line); border-radius:1rem; padding:1rem .75rem; }
 #messages { margin:0; display:flex; flex-direction:column; gap:1.15rem; }
-#messages li { display:flex; align-items:flex-start; gap:.6rem; border:0; padding:0; background:none; margin:0; }
-#messages li.mine { flex-direction:row-reverse; }
+#messages > li { display:flex; align-items:flex-start; gap:.6rem; border:0; padding:0; background:none; margin:0; }
+#messages > li.mine { flex-direction:row-reverse; }
 .avatar { display:grid; place-items:center; width:2.5rem; height:2.5rem; border-radius:.8rem; flex:none; font-size:1.2rem; }
 .message-body { min-width:0; max-width:min(85%,32rem); }
 .mine .message-body { text-align:right; }
@@ -102,3 +102,15 @@ header { padding:1.5rem 0 1rem; } h1 { font-size:clamp(2rem,7vw,3.2rem); }
 .manual-room { margin-top:.75rem; color:var(--muted); font-size:.8rem; }
 .manual-room summary { cursor:pointer; }
 #room-picker { padding:.75rem 0 0; border:0; background:transparent; }
+
+/* Markdown inside message bubbles; do not inherit the outer chat list layout. */
+.bubble > * + * { margin-top:.65rem; }
+.bubble strong { font-weight:750; color:#fff7eb; }
+.bubble h3,.bubble h4,.bubble h5,.bubble h6 { font-size:1em; line-height:1.5; margin-bottom:0; color:#fff1d9; }
+.bubble ul,.bubble ol { display:block; list-style:revert; padding-left:1.5em; margin-bottom:0; }
+.bubble li { display:list-item; padding:0; margin:.2em 0; border:0; background:none; border-radius:0; line-height:1.6; }
+.bubble blockquote { margin-left:0; margin-right:0; padding:.25em .75em; border-left:3px solid #c7a1c2; color:#e4cfde; white-space:pre-wrap; }
+.bubble code { font-family:ui-monospace,monospace; font-size:.88em; padding:.1em .25em; border-radius:.25em; background:#17132390; }
+.bubble pre { padding:.65em; background:#171323; border-radius:.5em; overflow-x:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+.bubble pre code { padding:0; background:none; }
+.bubble hr { border:0; border-top:1px solid #ffffff35; }

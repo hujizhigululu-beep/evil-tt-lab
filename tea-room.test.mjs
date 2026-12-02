@@ -25,3 +25,22 @@ assert.equal(chooseRoom(null,rooms),'7');
 assert.equal(chooseRoom('3',rooms),'3');
 assert.equal(chooseRoom('bad',rooms),'7');
 assert.equal(chooseRoom(null,[]),null);
+
+import {renderChatMarkdown} from './tea-room-markdown.mjs';
+function mockNode(tag,text=''){return {tag,textContent:text,children:[],append(...nodes){this.children.push(...nodes)}}}
+const mockDoc={createElement:tag=>mockNode(tag),createTextNode:t=>mockNode('#text',t)};
+const renderMd=t=>{const root=mockNode('root');renderChatMarkdown(mockDoc,root,t);return root;};
+const rich=renderMd('**猫猫** 和 *星星*、~~布丁~~、\x60bug\x60\n\n1. **牛奶**\n2. 饼干\n\n> 你好\n\n## 标题\n\n[网页](https://example.com)');
+assert.deepEqual(rich.children.map(x=>x.tag),['p','ol','blockquote','h4','p']);
+assert.deepEqual(rich.children[0].children.map(x=>x.tag),['strong','#text','em','#text','del','#text','code']);
+assert.equal(rich.children[1].children[0].children[0].textContent,'牛奶');
+assert.equal(rich.children[4].children[0].href,'https://example.com');
+assert.equal(rich.children[4].children[0].rel,'noopener noreferrer');
+const unsafe=renderMd('<img src=x onerror=alert(1)> [坏链接](javascript:alert(1))');
+assert.equal(unsafe.children[0].children[0].tag,'#text');
+assert.equal(unsafe.children[0].children[0].textContent,'<img src=x onerror=alert(1)> [坏链接](javascript:alert(1))');
+assert.equal(renderMd('\x60\x60\x60js\n**literal**\n\x60\x60\x60').children[0].children[0].textContent,'**literal**');
+assert.equal(renderMd('未闭合 **猫猫').children[0].children[0].textContent,'未闭合 **猫猫');
+assert.equal(renderMd('***三猫***').children[0].children[0].children[0].tag,'em');
+assert.equal(renderMd('---').children[0].tag,'hr');
+assert.equal(renderMd('普通变量 foo_bar_baz').children[0].children[0].textContent,'普通变量 foo_bar_baz');
