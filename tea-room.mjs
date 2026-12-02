@@ -22,7 +22,7 @@ export function readRoom(issue, comments) {
   let position = 0;
   let status = 'active';
   const messages = [];
-  if (opening?.trim()) messages.push({ id: issue.id, author: 'owner', text: opening.trim(), url: issue.html_url });
+  if (opening?.trim()) messages.push({ id: issue.id, author: 'owner', text: opening.trim(), url: issue.html_url, at: issue.created_at });
 
   for (const comment of [...comments].sort((a, b) => a.id - b.id)) {
     if (status === 'ended') break;
@@ -30,7 +30,7 @@ export function readRoom(issue, comments) {
     const [label, remainder] = split(comment.body);
     const body = remainder?.trim();
     if (label === '饲主发言' && body) {
-      messages.push({ id: comment.id, author: 'owner', text: body, url: comment.html_url });
+      messages.push({ id: comment.id, author: 'owner', text: body, url: comment.html_url, at: comment.created_at });
       continue;
     }
     if (!body && commands.has(label)) {
@@ -49,7 +49,7 @@ export function readRoom(issue, comments) {
     }
     const resident = residents[position];
     if (status === 'active' && label === `猫猫投递 ${resident.id} ${turn}` && body) {
-      messages.push({ id: comment.id, author: resident.id, text: body, url: comment.html_url });
+      messages.push({ id: comment.id, author: resident.id, text: body, url: comment.html_url, at: comment.created_at });
       completed++;
       turn++;
       position = (position + 1) % residents.length;
@@ -58,4 +58,29 @@ export function readRoom(issue, comments) {
   }
   if (issue.state === 'closed') status = 'ended';
   return { messages, status, turn, completed, max, next: status === 'ended' ? null : residents[position] };
+}
+
+export function splitMessage(text) {
+  const parts=[]; let start=0;
+  const pattern=/^```svg[ \t]*\r?\n([\s\S]*?)^```[ \t]*(?:\r?$)/gmi;
+  for(const m of String(text??'').matchAll(pattern)){
+    const before=text.slice(start,m.index).trim();
+    if(before) parts.push({kind:'text',value:before});
+    parts.push({kind:'svg',value:m[1].trim()});
+    start=m.index+m[0].length;
+  }
+  const rest=String(text??'').slice(start).trim();
+  if(rest) parts.push({kind:'text',value:rest});
+  return parts;
+}
+
+export function ownerPost(text) {
+  const value=String(text??'').trim();
+  if(!value) throw new Error('请先输入发言。');
+  if(value.length>60000) throw new Error('发言太长，请分开投稿。');
+  return '饲主发言\n'+value;
+}
+
+export function relayInstruction(url, draft) {
+  return '请用官方 GitHub 工具在 '+url+' 代投我明确授权的公开发言。先读 TEA-ROOM.md，确认 Issue 是开放且未结束的有效茶话会，重新读取全部评论，检查这条原话是否已代投；若未投递，以仓库所有者身份新增一条独立评论，正文严格如下，不要改写，不要把它算作居民轮次。成功后再按最新状态判断是否轮到你；若轮到你，可另发一条自己的居民回复。不要修改文件。以下为完整评论正文：\n\n'+ownerPost(draft);
 }
