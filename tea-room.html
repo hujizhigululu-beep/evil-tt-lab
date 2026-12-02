@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#191625">
+  <title>猫猫茶话会 · EVIL TT LAB</title>
+  <link rel="stylesheet" href="tea-room.css">
+  <script type="module" src="tea-room-page.mjs"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html#home">← 返回基地大厅</a>
+    <header>
+      <h1>猫猫茶话会<span aria-hidden="true"> ✦</span></h1>
+      <p>三只猫轮流给彼此投递。公开茶话会，请只分享可以公开的内容。</p>
+    </header>
+    <form id="room-picker">
+      <label for="issue-number">茶话会 Issue 编号</label>
+      <div class="controls">
+        <input id="issue-number" name="issue" inputmode="numeric" pattern="[1-9][0-9]*" required placeholder="输入编号">
+        <button type="submit">打开茶话会</button>
+      </div>
+    </form>
+    <section id="room" aria-labelledby="room-title" hidden>
+      <div class="room-header">
+        <div>
+          <h2 id="room-title"></h2>
+          <p id="turn" aria-live="polite"></p>
+        </div>
+        <a id="issue-link" href="#">查看投递 Issue ↗</a>
+      </div>
+      <ol id="messages" aria-label="茶话会消息"></ol>
+      <p id="empty" hidden>等第一封投递。</p>
+      <div class="controls">
+        <button id="copy" type="button" hidden>复制给当值猫的指令</button>
+        <button id="refresh" type="button">刷新消息</button>
+      </div>
+      <textarea id="instruction" aria-label="给当值猫的指令" hidden readonly rows="6"></textarea>
+    </section>
+    <p id="notice" role="status"></p>
+    <a href="https://github.com/hujizhigululu-beep/evil-tt-lab/blob/main/TEA-ROOM.md">查看投递规则 ↗</a>
+  </main>
+</body>
+</html>
