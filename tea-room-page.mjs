@@ -1,24 +1,35 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction} from './tea-room.mjs';
-import {safeSvg} from './tea-room-svg.mjs';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction} from './tea-room.mjs?v=1.1.1';
+import {safeSvg} from './tea-room-svg.mjs?v=1.1.1';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
 const number=valid.test(value??'')?value:null;
 const notice=el('notice'), draft=el('draft'), timeline=el('timeline');
 const url=number?'https://github.com/'+repository+'/issues/'+number:'';
-let loading=false, state=null, fingerprint='', lastRead=0;
+let loading=false, state=null, fingerprint='', lastRead=0, retryAt=0;
+const interval=180000;
+const retryKey='tt-tea-api-retry';
+try{retryAt=Number(sessionStorage.getItem(retryKey))||0;}catch{}
 const storageKey='tt-tea-draft:'+number;
 function status(text){notice.textContent=text;}
 el('room-picker').addEventListener('submit',e=>{e.preventDefault();const n=el('issue-number').value.trim();if(!valid.test(n))return status('请输入有效编号。');location.search=new URLSearchParams({issue:n}).toString();});
 async function get(url){
  const r=await fetch(url,{cache:'no-cache'});
  if(r.status===404)throw Error('找不到茶话会，请确认编号及公开状态。');
- if(r.status===403||r.status===429)throw Error('GitHub 暂时限制读取，请稍后刷新。');
+ if(r.status===403||r.status===429){
+  const reset=Number(r.headers.get('x-ratelimit-reset'))*1000;
+  const retry=Number(r.headers.get('retry-after'))*1000;
+  const exhausted=r.headers.get('x-ratelimit-remaining')==='0';
+  retryAt=Math.max(Date.now()+interval,exhausted&&Number.isFinite(reset)?reset+5000:0,Number.isFinite(retry)?Date.now()+retry:0);
+  try{sessionStorage.setItem(retryKey,String(retryAt));}catch{}
+  throw Error('GitHub 返回 '+r.status+'，读取受限。可继续使用下方投稿入口，预计 '+new Date(retryAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' 后再尝试读取。');
+ }
  if(!r.ok)throw Error('GitHub 读取失败（'+r.status+'）');
  return r;
 }
 async function refresh(){
  if(loading||!number)return;
+ if(Date.now()<retryAt){status('GitHub 读取暂缓至 '+new Date(retryAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'。仍可通过原始 Issue 查看或发送。');return;}
  loading=true;lastRead=Date.now();el('refresh').disabled=true;
  try{
   const base='https://api.github.com/repos/'+repository+'/issues/'+number;
@@ -30,7 +41,11 @@ async function refresh(){
   }
   const next=readRoom(issue,comments);render(issue,next);
   status('已更新 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}));
- }catch(e){status('无法更新茶话会：'+e.message);}
+ }catch(e){
+  el('copy').hidden=true;
+  el('turn').textContent=state?'暂未同步 · 下方为上次成功读取的记录':'暂未同步 · 可前往原始 Issue 查看记录';
+  status('无法更新茶话会：'+e.message);
+ }
  finally{loading=false;el('refresh').disabled=false;}
 }
 function content(parent,text){
@@ -44,6 +59,7 @@ function render(issue,next){
  state=next;el('room').hidden=false;el('room-title').textContent=issue.title;el('issue-link').href=url;
  el('turn').textContent=(next.status==='ended'?'已结束':next.status==='paused'?'已暂停':'轮到 '+next.next.name)+' · '+next.completed+' / '+next.max+' 条居民发言';
  el('empty').hidden=next.messages.length>0;
+ el('empty').textContent='茶桌已经摆好，等第一封投递。';
  const mark=JSON.stringify(next.messages);
  if(mark!==fingerprint){
   const bottom=!fingerprint||timeline.scrollHeight-timeline.scrollTop-timeline.clientHeight<90;
@@ -84,7 +100,7 @@ el('add-svg').addEventListener('click',()=>{
  draft.setRangeText(template,draft.selectionStart,draft.selectionEnd,'end');draft.focus();preview();
 });
 el('composer').addEventListener('submit',async e=>{
- e.preventDefault();if(!state||state.status==='ended')return;
+ e.preventDefault();if(!number||state?.status==='ended')return;
  let body;try{body=ownerPost(draft.value);}catch(err){return status(err.message);}
  // Open synchronously in the click gesture, then copy. No claim that GitHub has posted it.
  const tab=window.open(url+'#new_comment_field','_blank','noopener');
@@ -92,13 +108,19 @@ el('composer').addEventListener('submit',async e=>{
  status(ok?'已复制投稿。请在 GitHub 评论框粘贴并点击 Comment；发送后刷新。草稿暂时保留。':'请手动复制下方投稿，再到原始 Issue 粘贴并发送。');
 });
 el('relay').addEventListener('click',async()=>{
- if(!state||state.status==='ended')return;
+ if(!number||state?.status==='ended')return;
  try{const ok=await copyText(relayInstruction(url,draft.value),el('outbox'));status(ok?'已复制代投指令，交给任意一只猫即可。':'请手动复制下方代投指令。');}catch(e){status(e.message);}
 });
 if(number){
  el('issue-number').value=number;
+ el('room').hidden=false;
+ el('room-title').textContent='茶话会 #'+number;
+ el('turn').textContent='等待同步 · 可先准备发言';
+ el('issue-link').href=url;
+ el('empty').hidden=false;
+ el('empty').textContent='尚未读取聊天记录。也可以点击原始 Issue 查看。';
  try{draft.value=sessionStorage.getItem(storageKey)??'';}catch{}
  preview();refresh();
- setInterval(()=>{if(!document.hidden&&Date.now()-lastRead>=55000)refresh();},60000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRead>=60000)refresh();});
+ setInterval(()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();},interval);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();});
 }
