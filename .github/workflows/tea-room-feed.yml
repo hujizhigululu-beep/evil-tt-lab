@@ -1,0 +1,38 @@
+name: Sync tea room feed
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tea-room-feed.yml', 'scripts/sync-tea-room.mjs', 'tea-room.mjs']
+  workflow_dispatch:
+  schedule:
+    - cron: '17,47 * * * *'
+permissions:
+  contents: write
+  issues: read
+concurrency:
+  group: tea-room-feed
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.event_name != 'issue_comment' && github.event_name != 'issues' || (github.actor == github.repository_owner && github.event.issue.user.login == github.repository_owner && !github.event.issue.pull_request)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate and publish public message snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin tea-room-feed
+          git worktree add --detach "$RUNNER_TEMP/tea-feed" FETCH_HEAD
+          node scripts/sync-tea-room.mjs "$RUNNER_TEMP/tea-feed/tea-room-feed.json"
+          cd "$RUNNER_TEMP/tea-feed"
+          git add tea-room-feed.json
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync public tea room messages'
+          git push origin HEAD:refs/heads/tea-room-feed
