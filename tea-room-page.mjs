@@ -1,5 +1,5 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.2.0';
-import {safeSvg} from './tea-room-svg.mjs?v=1.2.0';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.3.0';
+import {safeSvg} from './tea-room-svg.mjs?v=1.3.0';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
@@ -7,7 +7,9 @@ let number=valid.test(value??'')?value:null;
 const notice=el('notice'), draft=el('draft'), timeline=el('timeline');
 let url=number?'https://github.com/'+repository+'/issues/'+number:'';
 let loading=false, state=null, fingerprint='', lastRead=0, retryAt=0;
-const interval=180000;
+const interval=30000;
+const apiBackoff=180000;
+let feedPromise=null, feedAt=0;
 const retryKey='tt-tea-api-retry';
 try{retryAt=Number(sessionStorage.getItem(retryKey))||0;}catch{}
 let storageKey='tt-tea-draft:'+number;
@@ -24,12 +26,35 @@ async function get(url){
   const reset=Number(r.headers.get('x-ratelimit-reset'))*1000;
   const retry=Number(r.headers.get('retry-after'))*1000;
   const exhausted=r.headers.get('x-ratelimit-remaining')==='0';
-  retryAt=Math.max(Date.now()+interval,exhausted&&Number.isFinite(reset)?reset+5000:0,Number.isFinite(retry)?Date.now()+retry:0);
+  retryAt=Math.max(Date.now()+apiBackoff,exhausted&&Number.isFinite(reset)?reset+5000:0,Number.isFinite(retry)?Date.now()+retry:0);
   try{sessionStorage.setItem(retryKey,String(retryAt));}catch{}
   throw Error('GitHub 返回 '+r.status+'，读取受限。可继续使用下方投稿入口，预计 '+new Date(retryAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+' 后再尝试读取。');
  }
  if(!r.ok)throw Error('GitHub 读取失败（'+r.status+'）');
  return r;
+}
+async function loadFeed(force=false){
+ if(feedPromise&&(!force||Date.now()-feedAt<3000)&&Date.now()-feedAt<15000)return feedPromise;
+ feedAt=Date.now();
+ feedPromise=(async()=>{
+  for(const [source,endpoint] of [['远程快照','https://raw.githubusercontent.com/'+repository+'/tea-room-feed/tea-room-feed.json'],['站点备用快照','./tea-room-feed.json']]){
+   try{
+    const r=await fetch(endpoint+'?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    if(!r.ok)continue;
+    const data=await r.json();
+    if(data.version!==1||!Array.isArray(data.directory)||!data.rooms||typeof data.generatedAt!=='string')continue;
+    return {data,source};
+   }catch{}
+  }
+  return null;
+ })();
+ return feedPromise;
+}
+function snapshotLabel(feed){return feed.source+' · '+new Date(feed.data.generatedAt).toLocaleString('zh-CN');}
+function useDirectory(feed){
+ directory=feed.data.directory;directoryAt=Date.now();
+ try{localStorage.setItem(directoryKey,JSON.stringify({rooms:directory,at:directoryAt}));}catch{}
+ renderDirectory(snapshotLabel(feed));
 }
 function renderDirectory(note){
  const list=el('room-list');
@@ -44,8 +69,10 @@ function renderDirectory(note){
 }
 async function loadDirectory(force=false){
  if(listing)return false;
- if(!force&&directoryAt&&Date.now()-directoryAt<interval){renderDirectory('最近同步的房间列表');return true;}
- if(Date.now()<retryAt){renderDirectory('GitHub 读取受限 · 显示上次已知房间');return false;}
+ const feed=await loadFeed(force);
+ if(feed){useDirectory(feed);if(feed.source==='远程快照'||Date.now()<retryAt)return true;}
+ if(!force&&!feed&&directoryAt&&Date.now()-directoryAt<interval){renderDirectory('最近同步的房间列表');return true;}
+ if(Date.now()<retryAt){if(!feed)renderDirectory('GitHub 读取受限 · 显示上次已知房间');return !!feed;}
  listing=true;el('refresh-rooms').disabled=true;
  try{
   const all=[];
@@ -59,7 +86,7 @@ async function loadDirectory(force=false){
   directory=roomDirectory(all);directoryAt=Date.now();
   try{localStorage.setItem(directoryKey,JSON.stringify({rooms:directory,at:directoryAt}));}catch{}
   renderDirectory();return true;
- }catch(e){renderDirectory('房间列表暂未同步 · 显示上次已知房间。'+e.message);return false;}
+ }catch(e){renderDirectory((feed?snapshotLabel(feed):'房间列表暂未同步 · 显示上次已知房间')+' · '+e.message);return !!feed;}
  finally{listing=false;el('refresh-rooms').disabled=false;}
 }
 el('refresh-rooms').addEventListener('click',async()=>{
@@ -68,9 +95,21 @@ el('refresh-rooms').addEventListener('click',async()=>{
 });
 async function refresh(){
  if(loading||!number)return;
- if(Date.now()<retryAt){status('GitHub 读取暂缓至 '+new Date(retryAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'。仍可通过原始 Issue 查看或发送。');return;}
  loading=true;lastRead=Date.now();el('refresh').disabled=true;
+ let shown=false;
  try{
+  const feed=await loadFeed(true);
+  const room=feed?.data.rooms[number];
+  if(feed){useDirectory(feed);}
+  if(room&&room.state&&Array.isArray(room.state.messages)){
+   // A static fallback must not overwrite newer messages already loaded in this tab.
+   if(!state||feed.source==='远程快照'||room.state.messages.length>=state.messages.length){
+    render({title:room.title},room.state);
+   }
+   shown=true;status(snapshotLabel(feed)+' · 后台同步可能有延迟');
+   if(feed.source==='远程快照'){return;}
+  }
+  if(Date.now()<retryAt){if(!shown)status('GitHub 读取暂缓，暂无该房间快照。可前往原始 Issue。');return;}
   const base='https://api.github.com/repos/'+repository+'/issues/'+number;
   const issue=await(await get(base)).json(),comments=[];
   for(let page=1;;page++){
@@ -81,9 +120,8 @@ async function refresh(){
   const next=readRoom(issue,comments);render(issue,next);
   status('已更新 · '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}));
  }catch(e){
-  el('copy').hidden=true;
-  el('turn').textContent=state?'暂未同步 · 下方为上次成功读取的记录':'暂未同步 · 可前往原始 Issue 查看记录';
-  status('无法更新茶话会：'+e.message);
+  if(!shown){el('copy').hidden=true;el('turn').textContent=state?'暂未同步 · 下方为上次成功读取的记录':'暂未同步 · 可前往原始 Issue 查看记录';}
+  status((shown?'已显示备用快照；实时读取失败：':'无法更新茶话会：')+e.message);
  }
  finally{loading=false;el('refresh').disabled=false;}
 }
@@ -163,8 +201,8 @@ async function openRoom(selected){
  el('empty').textContent='尚未读取聊天记录。也可以点击原始 Issue 查看。';
  try{draft.value=sessionStorage.getItem(storageKey)??'';}catch{}
  preview();await refresh();
- setInterval(()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();},interval);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();});
+ setInterval(()=>{if(!document.hidden&&Date.now()-lastRead>=interval)refresh();},interval);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastRead>=interval)refresh();});
 }
 
 async function start(){
