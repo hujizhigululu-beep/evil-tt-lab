@@ -1,16 +1,20 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction} from './tea-room.mjs?v=1.1.1';
-import {safeSvg} from './tea-room-svg.mjs?v=1.1.1';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.2.0';
+import {safeSvg} from './tea-room-svg.mjs?v=1.2.0';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
-const number=valid.test(value??'')?value:null;
+let number=valid.test(value??'')?value:null;
 const notice=el('notice'), draft=el('draft'), timeline=el('timeline');
-const url=number?'https://github.com/'+repository+'/issues/'+number:'';
+let url=number?'https://github.com/'+repository+'/issues/'+number:'';
 let loading=false, state=null, fingerprint='', lastRead=0, retryAt=0;
 const interval=180000;
 const retryKey='tt-tea-api-retry';
 try{retryAt=Number(sessionStorage.getItem(retryKey))||0;}catch{}
-const storageKey='tt-tea-draft:'+number;
+let storageKey='tt-tea-draft:'+number;
+const directoryKey='tt-tea-directory-v1';
+const seed=[{number:3,title:'chatwithtt',state:'open',updated_at:'2026-12-02T01:32:42Z'}];
+let directory=seed, directoryAt=0, listing=false;
+try{const cached=JSON.parse(localStorage.getItem(directoryKey));if(Array.isArray(cached?.rooms)){directory=cached.rooms.filter(r=>r&&Number.isSafeInteger(r.number)&&r.number>0&&typeof r.title==='string');directoryAt=Number(cached.at)||0;}}catch{}
 function status(text){notice.textContent=text;}
 el('room-picker').addEventListener('submit',e=>{e.preventDefault();const n=el('issue-number').value.trim();if(!valid.test(n))return status('请输入有效编号。');location.search=new URLSearchParams({issue:n}).toString();});
 async function get(url){
@@ -27,6 +31,41 @@ async function get(url){
  if(!r.ok)throw Error('GitHub 读取失败（'+r.status+'）');
  return r;
 }
+function renderDirectory(note){
+ const list=el('room-list');
+ list.replaceChildren(...directory.map(r=>{
+  const link=document.createElement('a');link.className='room-link';link.href='?'+new URLSearchParams({issue:String(r.number)});
+  if(String(r.number)===number)link.setAttribute('aria-current','page');
+  const name=document.createElement('strong');name.textContent='☕ '+r.title;
+  const meta=document.createElement('span');meta.textContent='#'+r.number+' · '+(r.state==='closed'?'Issue 已关闭':'Issue 开放')+(r.updated_at?' · '+new Date(r.updated_at).toLocaleDateString('zh-CN'):'');
+  link.append(name,meta);return link;
+ }));
+ el('directory-note').textContent=note||(directory.length?'按最近更新排序':'还没有茶话会，点击新建开始。');
+}
+async function loadDirectory(force=false){
+ if(listing)return false;
+ if(!force&&directoryAt&&Date.now()-directoryAt<interval){renderDirectory('最近同步的房间列表');return true;}
+ if(Date.now()<retryAt){renderDirectory('GitHub 读取受限 · 显示上次已知房间');return false;}
+ listing=true;el('refresh-rooms').disabled=true;
+ try{
+  const all=[];
+  const base='https://api.github.com/repos/'+repository+'/issues?state=all&creator='+encodeURIComponent(repository.split('/')[0])+'&sort=updated&direction=desc&per_page=100';
+  for(let p=1;;p++){
+   const r=await get(base+'&page='+p),batch=await r.json();
+   if(!Array.isArray(batch))throw Error('房间列表格式错误');
+   all.push(...batch);
+   if(batch.length<100||!r.headers.get('Link')?.includes('rel="next"'))break;
+  }
+  directory=roomDirectory(all);directoryAt=Date.now();
+  try{localStorage.setItem(directoryKey,JSON.stringify({rooms:directory,at:directoryAt}));}catch{}
+  renderDirectory();return true;
+ }catch(e){renderDirectory('房间列表暂未同步 · 显示上次已知房间。'+e.message);return false;}
+ finally{listing=false;el('refresh-rooms').disabled=false;}
+}
+el('refresh-rooms').addEventListener('click',async()=>{
+ const ok=await loadDirectory(true);
+ if(ok&&!number){const next=chooseRoom(null,directory);if(next)await openRoom(next);}
+});
 async function refresh(){
  if(loading||!number)return;
  if(Date.now()<retryAt){status('GitHub 读取暂缓至 '+new Date(retryAt).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})+'。仍可通过原始 Issue 查看或发送。');return;}
@@ -111,7 +150,10 @@ el('relay').addEventListener('click',async()=>{
  if(!number||state?.status==='ended')return;
  try{const ok=await copyText(relayInstruction(url,draft.value),el('outbox'));status(ok?'已复制代投指令，交给任意一只猫即可。':'请手动复制下方代投指令。');}catch(e){status(e.message);}
 });
-if(number){
+async function openRoom(selected){
+ number=selected;url='https://github.com/'+repository+'/issues/'+number;storageKey='tt-tea-draft:'+number;
+ if(!valid.test(value??''))history.replaceState(null,'','?'+new URLSearchParams({issue:number}));
+ renderDirectory(el('directory-note').textContent);
  el('issue-number').value=number;
  el('room').hidden=false;
  el('room-title').textContent='茶话会 #'+number;
@@ -120,7 +162,20 @@ if(number){
  el('empty').hidden=false;
  el('empty').textContent='尚未读取聊天记录。也可以点击原始 Issue 查看。';
  try{draft.value=sessionStorage.getItem(storageKey)??'';}catch{}
- preview();refresh();
+ preview();await refresh();
  setInterval(()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();},interval);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()>=retryAt&&Date.now()-lastRead>=interval)refresh();});
 }
+
+async function start(){
+ renderDirectory(directoryAt?'上次同步的房间列表':'已知房间 · 等待同步');
+ if(number){
+  await openRoom(number);
+  await loadDirectory();
+ }else{
+  await loadDirectory();
+  const selected=chooseRoom(null,directory);
+  if(selected)await openRoom(selected);
+ }
+}
+start();

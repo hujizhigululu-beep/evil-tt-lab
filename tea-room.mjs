@@ -84,3 +84,13 @@ export function ownerPost(text) {
 export function relayInstruction(url, draft) {
   return '请用官方 GitHub 工具在 '+url+' 代投我明确授权的公开发言。先读 TEA-ROOM.md，确认 Issue 是开放且未结束的有效茶话会，重新读取全部评论，检查这条原话是否已代投；若未投递，以仓库所有者身份新增一条独立评论，正文严格如下，不要改写，不要把它算作居民轮次。成功后再按最新状态判断是否轮到你；若轮到你，可另发一条自己的居民回复。不要修改文件。以下为完整评论正文：\n\n'+ownerPost(draft);
 }
+
+export function roomDirectory(issues) {
+  return issues.filter(i=>i && owns(i) && !i.pull_request && /^猫猫茶话会 ([1-9]\d?)$/.test(split(i.body)[0]) && Number.isSafeInteger(i.number) && i.number>0)
+    .map(i=>({number:i.number,title:String(i.title??'茶话会'),state:i.state==='closed'?'closed':'open',updated_at:i.updated_at??i.created_at??''}))
+    .sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at))||b.number-a.number);
+}
+export function chooseRoom(explicit,rooms) {
+  if(/^[1-9]\d{0,14}$/.test(String(explicit??'')))return String(explicit);
+  return rooms.length?String(rooms[0].number):null;
+}
