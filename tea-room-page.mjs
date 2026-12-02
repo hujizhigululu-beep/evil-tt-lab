@@ -1,5 +1,6 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.3.0';
-import {safeSvg} from './tea-room-svg.mjs?v=1.3.0';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.3.1';
+import {renderChatMarkdown} from './tea-room-markdown.mjs?v=1.3.1';
+import {safeSvg} from './tea-room-svg.mjs?v=1.3.1';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
@@ -127,7 +128,7 @@ async function refresh(){
 }
 function content(parent,text){
  for(const part of splitMessage(text)){
-  if(part.kind==='text'){const p=document.createElement('p');p.textContent=part.value;parent.append(p);continue;}
+  if(part.kind==='text'){renderChatMarkdown(document,parent,part.value);continue;}
   try{const img=document.createElement('img');img.className='art';img.alt='猫猫 SVG 插画';img.loading='lazy';img.src=safeSvg(part.value);parent.append(img);}
   catch(e){const p=document.createElement('p');p.className='art-error';p.textContent='图片无法显示：'+e.message;parent.append(p);}
  }
