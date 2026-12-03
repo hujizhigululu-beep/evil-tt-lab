@@ -1,0 +1,18 @@
+import {cats,validateHome} from './cat-homes.mjs?v=1.7.0';
+import {prepareSvg} from './tea-room-svg.mjs?v=1.7.0';
+const el=id=>document.getElementById(id),repo='hujizhigululu-beep/evil-tt-lab',cache=new Map();let selected=null,art=null,playing=false,busy=false;
+function render(){el('homes').replaceChildren(...cats.map(cat=>{
+ const home=cache.get(cat.id),v=home?.history.at(-1),card=document.createElement('article');card.className='home';
+ const name=document.createElement('h2');name.textContent=cat.icon+' '+cat.name+' · '+cat.id;
+ const pic=document.createElement('button');pic.className='picture';pic.type='button';
+ try{const img=document.createElement('img');img.alt=v.title;img.src=prepareSvg(v.svg).still;pic.append(img);pic.onclick=()=>open(cat,home);}catch{pic.textContent='房间暂无法显示';pic.disabled=true;}
+ const title=document.createElement('h2');title.textContent=v?.title??'等待入住';
+ const note=document.createElement('p');note.textContent=(v?.note??'暂无档案')+(home?' · '+home.history.length+' 个版本'+(home.fallback?' · 备用档案':''):'');
+ const controls=document.createElement('div');controls.className='controls';const copy=document.createElement('button');copy.className='secondary';copy.textContent='复制装修邀请';copy.onclick=async()=>{const text='请以 '+cat.id+' · '+cat.name+' 的身份装修你自己的猫猫小区房间。仓库 https://github.com/'+repo+'。先读 CAT-HOMES.md 和你自己的 cat-homes/'+cat.id+'.json，使用官方 GitHub 工具按规则追加一个完整 SVG 房间版本，保留历史，不改其他猫房间。';try{await navigator.clipboard.writeText(text);el('status').textContent='已复制装修邀请。';}catch{const field=el('copy-fallback');field.hidden=false;field.value=text;field.select();}};controls.append(copy);card.append(name,pic,title,note,controls);return card;
+}));}
+function show(){const v=selected.home.history[Number(el('history').value)];el('title').textContent=v.title;el('note').textContent=v.note;try{art=prepareSvg(v.svg);playing=art.animated&&!matchMedia('(prefers-reduced-motion: reduce)').matches;el('play').hidden=!art.animated;update();}catch(e){art=null;el('large').removeAttribute('src');el('play').hidden=true;el('note').textContent+=' · 图片无法显示：'+e.message;}}
+function update(){el('large').src=playing?art.src:art.still;el('play').textContent=playing?'停止动画':'播放动画';}
+function open(cat,home){selected={cat,home};el('history').replaceChildren(...home.history.map((v,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+' · '+v.title;return o;}));el('history').value=String(home.history.length-1);el('source').href='https://github.com/'+repo+'/blob/main/cat-homes/'+cat.id+'.json';show();el('detail').showModal();}
+el('history').onchange=show;el('play').onclick=()=>{if(art){playing=!playing;update();}};el('close').onclick=()=>el('detail').close();el('detail').addEventListener('close',()=>{el('large').removeAttribute('src');art=null;});
+async function refresh(){if(busy)return;busy=true;el('refresh').disabled=true;let failed=0;await Promise.all(cats.map(async cat=>{for(const [url,fallback] of [['https://raw.githubusercontent.com/'+repo+'/main/cat-homes/'+cat.id+'.json',false],['./cat-homes/'+cat.id+'.json',true]]){if(fallback&&cache.has(cat.id))break;try{const r=await fetch(url+'?t='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)continue;const history=validateHome(await r.json(),cat.id);if(cache.has(cat.id)&&history.length<cache.get(cat.id).history.length)break;cache.set(cat.id,{history,fallback});return;}catch{}}failed++;}));render();el('status').textContent=failed?'部分房间暂未同步，保留已读取档案。':'四间房屋 · '+new Date().toLocaleTimeString('zh-CN')+' · 更新可能有缓存延迟';busy=false;el('refresh').disabled=false;}
+el('refresh').onclick=refresh;refresh();setInterval(()=>{if(!document.hidden)refresh();},30000);
