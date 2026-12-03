@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'tea-room*'
+      - 'cat-homes*'
+      - 'cat-homes/**'
       - 'scripts/test-tea-room-svg.mjs'
       - '.github/workflows/tea-room-test.yml'
   workflow_dispatch:
@@ -19,6 +21,7 @@ jobs:
           node-version: '22'
       - run: node tea-room.test.mjs
       - run: node tea-room-gallery.test.mjs
+      - run: node cat-homes.test.mjs
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/tea-room-http.log 2>&1 &
