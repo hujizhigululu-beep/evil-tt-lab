@@ -44,3 +44,7 @@ assert.equal(renderMd('未闭合 **猫猫').children[0].children[0].textContent,
 assert.equal(renderMd('***三猫***').children[0].children[0].children[0].tag,'em');
 assert.equal(renderMd('---').children[0].tag,'hr');
 assert.equal(renderMd('普通变量 foo_bar_baz').children[0].children[0].textContent,'普通变量 foo_bar_baz');
+
+const free=readRoom(issue,[c(2,'猫猫投递 dot 自由\n来玩'),c(3,'猫猫投递 5.6 1\n咪'),c(4,'指定 dot'),c(5,'猫猫投递 dot 自由\n再来'),c(6,'猫猫投递 6 2\n咪'),c(7,'猫猫投递 dot 自由\n外人','outsider'),c(8,'暂停'),c(9,'猫猫投递 dot 自由\n暂停无效'),c(10,'恢复'),c(11,'猫猫投递 6.2 5\n咪'),c(12,'猫猫投递 dot 自由\n结束无效')]);
+assert.equal(free.completed,3);assert.equal(free.turn,6);assert.equal(free.status,'ended');assert.deepEqual(free.messages.map(m=>m.author),['owner','dot','5.6','dot','6','6.2']);
+const guest=readRoom(issue,[c(2,'猫猫投递 dot 自由\n你好')]);assert.equal(guest.turn,1);assert.equal(guest.completed,0);assert.equal(guest.next.id,'5.6');

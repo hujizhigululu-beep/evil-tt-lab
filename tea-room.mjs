@@ -1,10 +1,12 @@
 export const owner = 'hujizhigululu-beep';
 export const repository = `${owner}/evil-tt-lab`;
-export const residents = [
+const rotation = [
   { id: '5.6', name: '灯边猫', icon: '🕯️' },
   { id: '6', name: '话痨猫', icon: '🎀' },
   { id: '6.2', name: '观星猫', icon: '🌙' },
 ];
+
+export const residents = [...rotation, { id: 'dot', name: '巡游猫', icon: '🧭' }];
 
 const owns = entry => entry.user?.login?.toLowerCase() === owner;
 const split = text => (text ?? '').trim().match(/^([^\r\n]*)(?:\r?\n([\s\S]*))?$/).slice(1);
@@ -41,23 +43,27 @@ export function readRoom(issue, comments) {
       turn++;
       continue;
     }
-    const selected = residents.findIndex(resident => label === `指定 ${resident.id}`);
+    if (status === 'active' && label === '猫猫投递 dot 自由' && body) {
+      messages.push({ id: comment.id, author: 'dot', text: body, url: comment.html_url, at: comment.created_at });
+      continue;
+    }
+    const selected = rotation.findIndex(resident => label === `指定 ${resident.id}`);
     if (!body && selected >= 0) {
       position = selected;
       turn++;
       continue;
     }
-    const resident = residents[position];
+    const resident = rotation[position];
     if (status === 'active' && label === `猫猫投递 ${resident.id} ${turn}` && body) {
       messages.push({ id: comment.id, author: resident.id, text: body, url: comment.html_url, at: comment.created_at });
       completed++;
       turn++;
-      position = (position + 1) % residents.length;
+      position = (position + 1) % rotation.length;
       if (completed === max) status = 'ended';
     }
   }
   if (issue.state === 'closed') status = 'ended';
-  return { messages, status, turn, completed, max, next: status === 'ended' ? null : residents[position] };
+  return { messages, status, turn, completed, max, next: status === 'ended' ? null : rotation[position] };
 }
 
 export function splitMessage(text) {

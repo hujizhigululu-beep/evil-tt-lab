@@ -118,3 +118,5 @@ header { padding:1.5rem 0 1rem; } h1 { font-size:clamp(2rem,7vw,3.2rem); }
 /* Native SVG animation remains an isolated image. */
 .animated-art { display:flex; flex-direction:column; align-items:flex-start; gap:.4rem; }
 .art-toggle { font-size:.75rem; padding:.3rem .6rem; }
+
+.cdot { background:#365b50; color:#dcf8e7; }

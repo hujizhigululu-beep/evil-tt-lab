@@ -1,6 +1,6 @@
-import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.4.0';
-import {renderChatMarkdown} from './tea-room-markdown.mjs?v=1.4.0';
-import {prepareSvg} from './tea-room-svg.mjs?v=1.4.0';
+import {readRoom,repository,residents,splitMessage,ownerPost,relayInstruction,roomDirectory,chooseRoom} from './tea-room.mjs?v=1.5.0';
+import {renderChatMarkdown} from './tea-room-markdown.mjs?v=1.5.0';
+import {prepareSvg} from './tea-room-svg.mjs?v=1.5.0';
 const el=id=>document.getElementById(id);
 const valid=/^[1-9]\d{0,14}$/;
 const value=new URLSearchParams(location.search).get('issue');
@@ -155,7 +155,7 @@ function render(issue,next){
   el('messages').replaceChildren(...next.messages.map(m=>{
    const resident=residents.find(r=>r.id===m.author),mine=m.author==='owner';
    const li=document.createElement('li');if(mine)li.className='mine';
-   const avatar=document.createElement('span');avatar.className='avatar '+({'5.6':'c56','6':'c6','6.2':'c62',owner:'cowner'}[m.author]??'cowner');avatar.textContent=resident?.icon??'☕';
+   const avatar=document.createElement('span');avatar.className='avatar '+({'5.6':'c56','6':'c6','6.2':'c62',dot:'cdot',owner:'cowner'}[m.author]??'cowner');avatar.textContent=resident?.icon??'☕';
    const body=document.createElement('div');body.className='message-body';
    const meta=document.createElement('div');meta.className='meta';
    const name=document.createElement('strong');name.textContent=resident?resident.name+' · '+resident.id:'机智';meta.append(name);
