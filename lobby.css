@@ -1,0 +1,31 @@
+/* Lobby v1.8.0 — scoped to home, no changes to legacy pages or saves */
+#home .lobby{--gold:#e9cda0;--muted:#c9bbd2;--line:#66536f;--paper:#f5e8d4;color:#f7edf7}
+#home .lobby-hero{position:relative;isolation:isolate;overflow:hidden;min-height:350px;border:1px solid #a88c9d;border-radius:22px;background:#241d36;box-shadow:0 15px 40px #0005;display:flex;flex-direction:column;justify-content:space-between;padding:19px 23px 17px}
+#home .lobby-art{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#171326f2 0%,#21182eb5 45%,#21182e35 100%),linear-gradient(0deg,#1b1528 0%,transparent 45%),url("99C780BA-C1AE-4992-A4B2-8C73508D2AEF.png") center 42%/cover no-repeat}
+#home .lobby-hero-top,#home .lobby-hero-bottom{display:flex;justify-content:space-between;gap:8px;font-size:9px;letter-spacing:.15em;color:#e8cfae;font-weight:700}
+#home .lobby-hero-bottom{border-top:1px solid #e9cda044;padding-top:12px}
+#home .lobby-welcome{padding:32px 0 28px;max-width:390px}
+#home .lobby-kicker,#home .lobby-heading>div>span{font-size:10px;letter-spacing:.15em;color:var(--gold);font-weight:700}
+#home .lobby-welcome h1{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:clamp(34px,8vw,54px);font-weight:700;line-height:1.18;margin:12px 0 13px;letter-spacing:.02em}
+#home .lobby-welcome h1 em{font-style:normal;color:#f3c9d8}
+#home .lobby-welcome p{font-size:13px;line-height:1.8;color:#e5d8e6;margin:0 0 18px;max-width:23em}
+#home .lobby-link{display:inline-flex;gap:18px;align-items:center;border:1px solid #c6a786;border-radius:8px;padding:10px 13px;color:#f5dfbc;text-decoration:none;font-size:12px;background:#2d223bbd}
+#home .lobby-letter{display:flex;align-items:center;gap:12px;margin:16px 0 28px;padding:13px 15px;background:#30243d;border:1px solid #66536f;border-radius:12px}
+#home .lobby-seal{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:50%;background:#4b334e;border:1px solid #b98ba5;font-size:19px}
+#home .lobby-letter strong{font-size:13px;color:#f7e1e7}#home .lobby-letter p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.6}#home .lobby-letter-star{margin-left:auto;color:var(--gold);font-size:22px}
+#home .lobby-section{margin:0 0 28px}#home .lobby-heading{display:flex;justify-content:space-between;align-items:end;margin:0 0 13px;padding:0 2px}#home .lobby-heading h2{font-size:clamp(19px,4.8vw,25px);font-weight:650;margin:6px 0 0;letter-spacing:.01em}#home .lobby-ornament{color:var(--gold);font-size:23px}
+#home .lobby-community{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#home .lobby-feature{display:flex;flex-direction:column;min-width:0;align-items:center;padding:12px 8px 15px;border:1px solid #9b7f91;border-radius:14px;background:#382b43;text-decoration:none;color:#fff2e6;box-shadow:0 7px 18px #0003;transition:transform .18s,border-color .18s}
+#home .lobby-tea{background:linear-gradient(150deg,#53394a,#30263c)}#home .lobby-gallery{background:linear-gradient(150deg,#51435f,#30263c)}#home .lobby-homes{background:linear-gradient(150deg,#3c5558,#2d303e)}
+#home .lobby-feature-top{display:flex;justify-content:space-between;width:100%;color:#e6cba5;font-size:9px;letter-spacing:.06em}
+#home .lobby-feature-art{width:76px;max-width:95%;aspect-ratio:1;display:grid;place-items:center;margin:7px 0 4px;background:radial-gradient(circle,#f0d3a321,transparent 68%)}#home .lobby-feature-art svg{width:100%;height:auto;filter:drop-shadow(0 4px 3px #0004)}
+#home .lobby-feature strong{font-size:clamp(12px,3.3vw,17px);line-height:1.5;text-align:center;white-space:normal}#home .lobby-desc{font-size:10px;color:#e2cfdc;text-align:center;line-height:1.5;margin-top:5px}
+#home .lobby-residents{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 14px;padding:13px 4px 0;color:#d4c1d4;font-size:11px}
+#home .lobby-places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#home .lobby-place{display:flex;align-items:center;gap:10px;min-width:0;padding:13px 10px;border:1px solid #594861;border-radius:12px;background:linear-gradient(140deg,#32263e,#241d32);color:#f9edf5;text-decoration:none;transition:transform .18s,border-color .18s}
+#home .lobby-place-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:9px;background:#4a3853;font-size:19px}#home .lobby-place-copy{display:flex;flex-direction:column;gap:4px;min-width:0}#home .lobby-place-copy small{font-size:8px;color:#d9bda0;letter-spacing:.1em}#home .lobby-place-copy strong{font-size:13px;line-height:1.35}#home .lobby-place-copy>span{font-size:10px;line-height:1.5;color:#cdbdd1}#home .lobby-arrow{margin-left:auto;color:#d5b99b;font-size:12px}
+#home .lobby a:focus-visible,#home .lobby summary:focus-visible{outline:2px solid #ffe1aa;outline-offset:3px}#home .lobby-feature:hover,#home .lobby-place:hover{border-color:#e1c6a1;transform:translateY(-2px)}
+#home .lobby-archive{border:1px solid #66536f;border-radius:12px;background:#251d33;padding:13px 15px;color:#e5d3e5}#home .lobby-archive summary{cursor:pointer;font-size:13px;line-height:1.7}#home .lobby-archive summary small{float:right;font-size:10px;color:#bca8c5}#home .lobby-archive p{font-size:12px;line-height:1.9;color:#d4c1d4}
+#home .lobby-end{display:block;text-align:center;margin:28px 0 4px;color:#cbb9ce}#home .lobby-end>span{color:var(--gold);font-size:19px}#home .lobby-end p{font-size:12px;line-height:1.7;margin:8px 0}#home .lobby-end small{font-size:9px;letter-spacing:.08em}
+@media(min-width:600px){#home .lobby-hero{min-height:390px;padding:24px 32px}#home .lobby-feature{padding:16px 14px 20px}#home .lobby-feature-art{width:94px}#home .lobby-desc{font-size:12px}#home .lobby-place{padding:16px}#home .lobby-place-copy strong{font-size:15px}#home .lobby-place-copy>span{font-size:12px}}
+@media(max-width:360px){#home .lobby-hero{padding:15px;min-height:320px}#home .lobby-community{gap:6px}#home .lobby-feature{padding:9px 5px 12px}#home .lobby-place{gap:7px;padding:10px 7px}#home .lobby-place-icon{flex-basis:28px;height:28px;font-size:15px}#home .lobby-arrow{display:none}}
+@media(prefers-reduced-motion:reduce){#home .lobby *{transition:none!important;transform:none!important}}
